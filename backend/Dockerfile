@@ -19,11 +19,14 @@ ENV LANG=C.UTF-8 \
 
 # libvips = image_processing (thumbnails) + PDF page renders; libpq5 = pg;
 # tesseract = OCR for scanned PDFs that have no text layer; openssh-client =
-# ssh-keygen, for the SSH keypair tool (SshKeyGenerator)
+# ssh-keygen, for the SSH keypair tool (SshKeyGenerator); libnss-wrapper lets
+# that same tool run as a container uid with no /etc/passwd entry (dev compose
+# maps the container to the host uid, which ssh-keygen otherwise refuses outright)
 RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y \
       curl \
       libjemalloc2 \
+      libnss-wrapper \
       libpq5 \
       libvips42 \
       openssh-client \
