@@ -84,6 +84,22 @@ module Api
         render_error(message: e.message, code: "file_too_large", status: :content_too_large)
       end
 
+      # POST /api/v1/utilities/ssh_keygen
+      #
+      # Made and handed back in one request. There is nothing to keep: a
+      # deploy key is pasted into whatever it's for (Coolify, a VPS) and is
+      # someone else's secret to hold onto from then on, not the vault's.
+      def ssh_keygen
+        type = params[:type].to_s.presence_in(SshKeyGenerator::TYPES) || "ed25519"
+        comment = params[:comment].to_s.strip.first(100)
+
+        key = SshKeyGenerator.new(type: type, comment: comment).call
+
+        render json: { ssh_key: key }
+      rescue SshKeyGenerator::Error => e
+        render_error(message: e.message, code: "ssh_keygen_failed", status: :unprocessable_content)
+      end
+
       private
 
       def sniff(bytes)

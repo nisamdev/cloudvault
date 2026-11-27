@@ -6,6 +6,7 @@ import PdfPagesTool from "@/components/utilities/PdfPagesTool.vue";
 import PdfSplitTool from "@/components/utilities/PdfSplitTool.vue";
 import PdfTextTool from "@/components/utilities/PdfTextTool.vue";
 import PasswordTool from "@/components/utilities/PasswordTool.vue";
+import SshKeyTool from "@/components/utilities/SshKeyTool.vue";
 
 /**
  * Tools that act on documents rather than store them.
@@ -68,6 +69,15 @@ const TOOLS = [
     tint: "bg-success-50 text-success-700",
     ready: true,
   },
+  {
+    key: "ssh",
+    name: "SSH key generator",
+    summary: "A keypair made on request, copied straight out.",
+    detail: "For pasting into Coolify, a VPS, or anywhere else that wants one.",
+    icon: "fa-key",
+    tint: "bg-warning-50 text-warning-600",
+    ready: true,
+  },
 ];
 
 const open = ref(null);
@@ -88,6 +98,7 @@ const open = ref(null);
     <PdfPagesTool v-else-if="open === 'pages'" @close="open = null" />
     <PdfSplitTool v-else-if="open === 'split'" @close="open = null" />
     <PdfTextTool v-else-if="open === 'text'" @close="open = null" />
+    <SshKeyTool v-else-if="open === 'ssh'" @close="open = null" />
 
     <div v-else class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <component

@@ -128,6 +128,7 @@ Rails.application.routes.draw do
       # Tools that act on documents rather than store them.
       post "utilities/merge", to: "utilities#merge"
       post "utilities/images_to_pdf", to: "utilities#images_to_pdf"
+      post "utilities/ssh_keygen", to: "utilities#ssh_keygen"
 
       resources :labels, only: %i[index create update destroy]
       resources :signatures, only: %i[index create update destroy]

@@ -18,13 +18,15 @@ ENV LANG=C.UTF-8 \
     RAILS_LOG_TO_STDOUT=true
 
 # libvips = image_processing (thumbnails) + PDF page renders; libpq5 = pg;
-# tesseract = OCR for scanned PDFs that have no text layer
+# tesseract = OCR for scanned PDFs that have no text layer; openssh-client =
+# ssh-keygen, for the SSH keypair tool (SshKeyGenerator)
 RUN apt-get update -qq \
  && apt-get install --no-install-recommends -y \
       curl \
       libjemalloc2 \
       libpq5 \
       libvips42 \
+      openssh-client \
       postgresql-client \
       tesseract-ocr \
       tesseract-ocr-eng \
