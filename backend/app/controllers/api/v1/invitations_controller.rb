@@ -3,9 +3,11 @@
 module Api
   module V1
     class InvitationsController < BaseController
-      # Accepting an invite is how a brand-new user joins, so it must be
-      # reachable while signed out; the token is the credential.
-      allow_unauthenticated :show
+      include SessionIssuable
+
+      # Accepting an invite is how a brand-new user joins, so both of these
+      # must be reachable while signed out; the token is the credential.
+      allow_unauthenticated :show, :register
 
       before_action :set_family, only: %i[create destroy]
 
@@ -128,6 +130,47 @@ module Api
         join!(invitation)
       end
 
+      # POST /api/v1/invitations/:token/register
+      #
+      # The only door left into the app for someone without an account yet.
+      # It creates the user and the family membership in one transaction, so
+      # there is never a moment where an account exists without the
+      # membership the invitation was for — and never a way to end up with
+      # one except by holding a link somebody who was already in a family sent.
+      def register
+        invitation = FamilyInvitation.find_by_raw_token(params[:token])
+
+        unless invitation&.pending?
+          return render_error(
+            message: "This invitation is no longer valid.",
+            code: "invalid_invitation",
+            status: :not_found
+          )
+        end
+
+        if User.exists?(email: invitation.email)
+          return render_error(
+            message: "An account already exists for #{invitation.email}. Sign in to accept this invitation.",
+            code: "account_exists",
+            status: :conflict
+          )
+        end
+
+        # The invitation's own mailbox, never a param: the whole point of
+        # gating sign-up on an invitation is that it names exactly who joins.
+        user = User.new(registration_params.merge(email: invitation.email))
+        user.storage_quota = ENV.fetch("USER_STORAGE_QUOTA_BYTES", 107_374_182_400).to_i
+
+        ActiveRecord::Base.transaction do
+          user.save!
+          invitation.family.family_members.create!(user: user, role: invitation.role, joined_at: Time.current)
+          invitation.update!(accepted_at: Time.current)
+          user.update!(current_family_id: invitation.family_id)
+        end
+
+        issue_session(user, status: :created)
+      end
+
       # DELETE /api/v1/families/:family_id/invitations/:id
       def destroy
         authorize_manage! or return
@@ -240,6 +283,10 @@ module Api
           role: invitation.role,
           expires_at: invitation.expires_at
         }
+      end
+
+      def registration_params
+        params.permit(:password, :full_name, :timezone)
       end
     end
   end

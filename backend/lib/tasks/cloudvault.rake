@@ -100,6 +100,59 @@ namespace :cloudvault do
     puts "[cloudvault] queued #{queued} thumbnail job(s)"
   end
 
+  desc "List every account: family, role, storage used/quota, last sign-in"
+  task accounts: :environment do
+    human = ->(bytes) { ActiveSupport::NumberHelper.number_to_human_size(bytes.to_i) }
+    pct = ->(used, quota) { quota.to_i.zero? ? "—" : "#{((used.to_f / quota) * 100).round(1)}%" }
+
+    headers = %w[ID Email Name Family Role Used Quota Pct LastSignIn Created]
+    rows = User.order(:id).map do |user|
+      membership = user.current_membership
+
+      [
+        user.id.to_s,
+        user.email,
+        user.full_name.presence || "—",
+        membership&.family&.name || "—",
+        membership&.role || "—",
+        human.call(user.storage_used),
+        human.call(user.storage_quota),
+        pct.call(user.storage_used, user.storage_quota),
+        user.last_signed_in_at&.strftime("%Y-%m-%d") || "never",
+        user.created_at.strftime("%Y-%m-%d")
+      ]
+    end
+
+    widths = headers.each_with_index.map { |h, i| ([ h.size ] + rows.map { |r| r[i].size }).max }
+    print_row = ->(cells) { puts cells.each_with_index.map { |c, i| c.ljust(widths[i]) }.join("  ") }
+
+    print_row.call(headers)
+    print_row.call(widths.map { |w| "-" * w })
+    rows.each { |r| print_row.call(r) }
+
+    puts "\n#{rows.size} accounts, #{human.call(User.sum(:storage_used))} total"
+
+    puts "\n-- families --"
+    family_headers = %w[ID Name Owner Members Used Quota Pct]
+    family_rows = Family.order(:id).map do |family|
+      [
+        family.id.to_s,
+        family.name,
+        family.owner&.email || "—",
+        family.family_members.count.to_s,
+        human.call(family.family_storage_used),
+        human.call(family.family_storage_quota),
+        pct.call(family.family_storage_used, family.family_storage_quota)
+      ]
+    end
+    family_widths = family_headers.each_with_index.map { |h, i| ([ h.size ] + family_rows.map { |r| r[i].size }).max }
+    print_family_row = ->(cells) { puts cells.each_with_index.map { |c, i| c.ljust(family_widths[i]) }.join("  ") }
+
+    print_family_row.call(family_headers)
+    print_family_row.call(family_widths.map { |w| "-" * w })
+    family_rows.each { |r| print_family_row.call(r) }
+  end
+
   desc "Re-detect file types for uploads misfiled because the browser sent a vague Content-Type"
   task reclassify_files: :environment do
     require "marcel"

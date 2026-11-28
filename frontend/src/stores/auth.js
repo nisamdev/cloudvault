@@ -66,10 +66,12 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
-  async function register(payload) {
+  // The only way an account is ever created: accepting a family invitation
+  // someone already in a family sent. There is no open /auth/register.
+  async function registerViaInvitation(token, payload) {
     loading.value = true;
     try {
-      const { data } = await api.post("/auth/register", payload);
+      const { data } = await api.post(`/invitations/${token}/register`, payload);
       applySession(data);
       return data;
     } finally {
@@ -121,7 +123,7 @@ export const useAuthStore = defineStore("auth", () => {
     canShare,
     canManageFamily,
     login,
-    register,
+    registerViaInvitation,
     restoreSession,
     switchFamily,
     updateUser,

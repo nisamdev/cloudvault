@@ -174,13 +174,8 @@ async function handleSubmit() {
         </template>
 
         <p class="text-center text-body-sm text-gray-600">
-          Don't have an account?
-          <RouterLink
-            :to="{ name: 'register' }"
-            class="font-medium text-primary-600 hover:text-primary-700"
-          >
-            Sign up
-          </RouterLink>
+          Don't have an account? Ask a family member to send you an invite —
+          there's no open sign-up.
         </p>
       </form>
     </div>

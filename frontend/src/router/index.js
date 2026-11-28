@@ -13,12 +13,6 @@ const routes = [
     meta: { public: true, title: "Sign in" },
   },
   {
-    path: "/register",
-    name: "register",
-    component: () => import("@/views/RegisterView.vue"),
-    meta: { public: true, title: "Create account" },
-  },
-  {
     // Public share links must work without an account.
     path: "/share/:token",
     name: "public-share",
@@ -180,7 +174,7 @@ router.beforeEach(async (to) => {
   }
 
   // A signed-in user has no business on the sign-in screen.
-  if (auth.isAuthenticated && (to.name === "login" || to.name === "register")) {
+  if (auth.isAuthenticated && to.name === "login") {
     return { name: "dashboard" };
   }
 

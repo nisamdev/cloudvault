@@ -8,7 +8,8 @@ Rails.application.routes.draw do
       get "health", to: "health#show"
 
       # --- Session lifecycle -------------------------------------------------
-      post "auth/register", to: "auth#register"
+      # No open registration route: an account only ever comes from accepting
+      # a family invitation (see invitations#register below).
       post "auth/login",    to: "auth#login"
       post "auth/refresh",  to: "auth#refresh"
       post "auth/logout",   to: "auth#logout"
@@ -46,8 +47,9 @@ Rails.application.routes.draw do
       post "invitations/mine/:id/accept",  to: "invitations#accept_mine"
       post "invitations/mine/:id/decline", to: "invitations#decline_mine"
 
-      get  "invitations/:token",        to: "invitations#show",   as: :invitation
-      post "invitations/:token/accept", to: "invitations#accept", as: :accept_invitation
+      get  "invitations/:token",          to: "invitations#show",     as: :invitation
+      post "invitations/:token/accept",   to: "invitations#accept",   as: :accept_invitation
+      post "invitations/:token/register", to: "invitations#register", as: :register_via_invitation
 
       # --- The private section -----------------------------------------------
       # A passphrase-locked place for files and photos. Unlocking hands back a
